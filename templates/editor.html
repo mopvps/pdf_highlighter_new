@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PDF Style Highlighter</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidebar">
+      <div id="sidebarContent" class="sidebar-content">
+      <img src="/static/logo.webp" alt="VilPower" class="sidebar-logo">
+      <div id="highlightSettings" class="highlight-settings">
+        <div class="hs-header" id="hsHeader">
+          <span class="hs-chevron" id="hsChevron">▸</span> Highlight Settings
+        </div>
+        <div class="hs-body" id="hsBody" style="display:none;">
+          <label><input type="checkbox" id="toggle-entity" checked> Entity</label>
+          <label><input type="checkbox" id="toggle-underline" checked> Underline</label>
+          <label><input type="checkbox" id="toggle-sup" checked> Superscript</label>
+          <label><input type="checkbox" id="toggle-sub" checked> Subscript</label>
+          <label><input type="checkbox" id="toggle-reference" checked> Reference</label>
+        </div>
+      </div>
+      <div id="fontPanel" class="highlight-settings">
+        <div class="hs-header" id="flHeader">
+          <span class="hs-chevron" id="flChevron">▾</span> Fonts
+        </div>
+        <div class="hs-body fl-body" id="flBody">
+          <p class="hint">Toggle Bold / Italic per font — applies to the preview instantly, no reload.</p>
+          <button id="clearAllBtn" class="clear-all-btn" type="button">Clear All</button>
+          <div id="fontList">Loading fonts...</div>
+        </div>
+      </div>
+      <button id="downloadBtn" type="button" class="download-btn">⬇ Download highlighted PDF</button>
+      <a id="newUploadBtn" href="/" class="new-btn">↩ Upload a different PDF</a>
+      </div>
+    </aside>
+    <button id="sidebarToggle" class="sidebar-toggle" type="button">◀</button>
+    <main id="viewer"></main>
+  </div>
+  <style id="dynamicStyles"></style>
+  <script>
+    function endSession() {
+      navigator.sendBeacon('/end_session');
+    }
+    document.getElementById('newUploadBtn').addEventListener('click', endSession);
+    window.addEventListener('beforeunload', endSession);
+  </script>
+  <script src="/static/script.js"></script>
+</body>
+</html>

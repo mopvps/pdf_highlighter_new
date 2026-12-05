@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PDF Style Highlighter</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="upload-body">
+  <div class="upload-card">
+    <img src="/static/logo.webp" alt="VilPower" class="brand-logo">
+    <h1>PDF Style Highlighter</h1>
+    <p class="upload-subtext">Upload a PDF, then pick Bold / Italic per font on the next screen.</p>
+    <form id="uploadForm">
+      <div id="dropZone" class="drop-zone">
+        <svg class="drop-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"></path>
+          <path d="M7 9l5-5 5 5"></path>
+          <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <div class="drop-text">Click to browse or drag &amp; drop your PDF here</div>
+        <div id="dropFileName" class="drop-filename"></div>
+        <input type="file" id="pdfInput" name="pdf" accept="application/pdf" required>
+      </div>
+      <button type="submit" id="submitBtn" disabled>Upload & Continue</button>
+    </form>
+    <p id="status"></p>
+    <p class="version-footer">v{{ version }} — {{ description }}</p>
+  </div>
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const pdfInput = document.getElementById('pdfInput');
+    const dropFileName = document.getElementById('dropFileName');
+    const submitBtn = document.getElementById('submitBtn');
+    const status = document.getElementById('status');
+
+    function setSelectedFile(file) {
+      if (file) {
+        dropFileName.textContent = file.name;
+        dropZone.classList.add('has-file');
+        submitBtn.disabled = false;
+      } else {
+        dropFileName.textContent = '';
+        dropZone.classList.remove('has-file');
+        submitBtn.disabled = true;
+      }
+    }
+
+    dropZone.addEventListener('click', () => pdfInput.click());
+
+    pdfInput.addEventListener('change', () => {
+      setSelectedFile(pdfInput.files[0]);
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        status.className = 'status-error';
+        status.textContent = 'Please drop a .pdf file.';
+        return;
+      }
+      pdfInput.files = e.dataTransfer.files;
+      setSelectedFile(file);
+      status.textContent = '';
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      status.className = 'status-info';
+      status.textContent = "Uploading & analyzing fonts...";
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: new FormData(form) });
+        let data;
+        try {
+          data = await res.json();
+        } catch (_) {
+          status.className = 'status-error';
+          status.textContent = 'Server returned an unexpected response.';
+          submitBtn.disabled = false;
+          return;
+        }
+        if (res.ok && data.ok) {
+          window.location.href = '/editor';
+        } else {
+          status.className = 'status-error';
+          status.textContent = data.error || "Upload failed.";
+          submitBtn.disabled = false;
+        }
+      } catch (err) {
+        status.className = 'status-error';
+        status.textContent = 'Could not reach the server. Please try again.';
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
