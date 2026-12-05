@@ -38,7 +38,7 @@ UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 PAGES_DIR = os.path.join(BASE_DIR, "pages_cache")
 
-APP_VERSION = "1.0"
+APP_VERSION = "2.0"
 APP_DESCRIPTION = "Last Updated 05-Dec'26"
 
 IDLE_TIMEOUT_SECONDS = 15 * 60
